@@ -2,6 +2,7 @@
   "expo": {
     "name": "Kryptiq",
     "slug": "kryptiq",
+    "owner": "abhisheklim17",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -18,7 +19,11 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.abhishek.kryptiq",
-      "allowBackup": false
+      "allowBackup": false,
+      "permissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -32,7 +37,9 @@
       "expo-font",
       [
         "expo-local-authentication",
-        { "faceIDPermission": "Kryptiq uses Face ID to unlock your vault." }
+        {
+          "faceIDPermission": "Kryptiq uses Face ID to unlock your vault."
+        }
       ],
       [
         "expo-splash-screen",
@@ -42,6 +49,11 @@
           "backgroundColor": "#0E0E0E"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "ca350563-b3e5-4045-bec8-765d03224c7e"
+      }
+    }
   }
 }
