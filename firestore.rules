@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+    function box(b) { return b is map && b.keys().hasOnly(['iv', 'ct']) && b.iv is string && b.iv.size() == 16 && b.ct is string && b.ct.size() < 200000; }
+
+    // users/{uid}: the vault key, locked with the master password. Never deleted from the app.
+    match /users/{uid} {
+      allow read: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['meta'])
+        && request.resource.data.meta.keys().hasOnly(['v', 'kdf', 'iterations', 'wrappedKey', 'next'])
+        && request.resource.data.meta.iterations is int && request.resource.data.meta.iterations >= 600000
+        && box(request.resource.data.meta.wrappedKey)
+        && (!('next' in request.resource.data.meta) || box(request.resource.data.meta.next));
+    }
+
+    // One encrypted entry per document. The server only ever sees ciphertext.
+    match /users/{uid}/entries/{id} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['iv', 'ct', 'updatedAt'])
+        && box({'iv': request.resource.data.iv, 'ct': request.resource.data.ct})
+        && request.resource.data.updatedAt is int;
+    }
+  }
+}
