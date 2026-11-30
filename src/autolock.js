@@ -34,9 +34,11 @@ export function useAutoLock() {
       if (st === 'active' && awayAt.current && !paused && Date.now() - awayAt.current > ms) lock();
       if (st === 'active') lastUse.current = Date.now();
     });
-    const onKey = () => { lastUse.current = Date.now(); };
-    if (Platform.OS === 'web') window.addEventListener('keydown', onKey);
-    return () => { clearInterval(idle); sub.remove(); if (Platform.OS === 'web') window.removeEventListener('keydown', onKey); };
+    // Web: mouse clicks, right-click paste and scrolling count as use too, not just typing.
+    const onUse = () => { lastUse.current = Date.now(); };
+    const WEB_EVENTS = ['keydown', 'pointerdown', 'input', 'wheel'];
+    if (Platform.OS === 'web') WEB_EVENTS.forEach((t) => window.addEventListener(t, onUse, true));
+    return () => { clearInterval(idle); sub.remove(); if (Platform.OS === 'web') WEB_EVENTS.forEach((t) => window.removeEventListener(t, onUse, true)); };
   }, [ms]);
 
   return () => { lastUse.current = Date.now(); };
