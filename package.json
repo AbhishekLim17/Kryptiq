@@ -35,7 +35,12 @@
     "web": "expo start --web",
     "test": "node --test src/*.test.mjs",
     "test:rules": "firebase emulators:exec --only auth,firestore --project demo-kryptiq \"node scripts/rules-check.mjs\"",
-    "emulators": "firebase emulators:start --only auth,firestore --project demo-kryptiq"
+    "emulators": "firebase emulators:start --only auth,firestore --project demo-kryptiq",
+    "lint": "expo lint"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4"
+  }
 }
