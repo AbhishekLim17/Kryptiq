@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Platform, Pressable, Switch, View } from 'react-native';
 import Constants from 'expo-constants';
 import { Btn, Card, Field, Icon, IconBtn, Msg, Page, T, toast, useC, useConfirm } from '../ui';
-import { changeMasterPassword, currentRawKey, explain, getVault, lock, makeBackup, restoreBackup, saveMany, signOut, useVault } from '../vault';
+import { changeMasterPassword, currentRawKey, explain, getVault, lock, makeBackup, pendingChanges, restoreBackup, saveMany, signOut, useVault } from '../vault';
 import { usePref } from '../prefs';
 import { disableFingerprint, enableFingerprint, fingerprintAvailable, fingerprintOn, pickTextFile, saveTextFile } from '../device';
 import { OPTIONS, useAutoLockSetting, withoutAutoLock } from '../autolock';
@@ -16,7 +16,11 @@ export default function Settings({ go, back }) {
   const { email } = useVault();
   const confirm = useConfirm();
   const leave = async () => {
-    if (await confirm({ title: 'Sign out?', message: 'Your passwords stay safe in your account. You will need your email and master password to sign in again.', ok: 'Sign out' })) signOut();
+    const n = pendingChanges();
+    const message = n
+      ? `${n} change${n > 1 ? 's' : ''} haven't reached your account yet (no internet). Signing out now loses ${n > 1 ? 'them' : 'it'}. Connect to the internet first.`
+      : 'Your passwords stay safe in your account. You will need your email and master password to sign in again.';
+    if (await confirm({ title: 'Sign out?', message, ok: n ? 'Sign out anyway' : 'Sign out' })) signOut();
   };
   return (
     <Page eyebrow={`Signed in as ${email}`} title="Settings" left={back ? <IconBtn ring icon="chevron-back" label="Back" onPress={back} /> : null}

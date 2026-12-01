@@ -68,6 +68,41 @@ function writeCache() {
   cacheTimer = setTimeout(() => AsyncStorage.setItem(cacheKey(uid), data).catch((e) => console.error('cache write failed', e)), 300);
 }
 
+// ---- changes the server hasn't confirmed yet ----
+// Firestore keeps unsent writes only in memory, so closing the app offline would lose them.
+// Each change is stored here (ciphertext, like the cache) and removed once the server confirms it.
+// ponytail: last change sent wins; an offline edit replayed later overwrites a newer edit made elsewhere.
+const outboxKey = (uid) => `kryptiq:outbox:${uid}`;
+const outbox = new Map(); // id -> {iv, ct, updatedAt} to save, or null to delete
+let outboxUid = '', outboxWrite = Promise.resolve();
+function storeOutbox() {
+  const uid = outboxUid, data = JSON.stringify(Object.fromEntries(outbox));
+  outboxWrite = outboxWrite.then(() => (outbox.size ? AsyncStorage.setItem(outboxKey(uid), data) : AsyncStorage.removeItem(outboxKey(uid))))
+    .catch((e) => console.error('outbox write failed', e));
+  return outboxWrite;
+}
+async function loadOutbox(uid) {
+  if (outboxUid === uid) return;
+  outbox.clear(); outboxUid = uid;
+  try { for (const [id, d] of Object.entries(JSON.parse((await AsyncStorage.getItem(outboxKey(uid))) || '{}'))) outbox.set(id, d); } catch { /* unreadable: nothing pending */ }
+}
+export const pendingChanges = () => outbox.size;
+
+function send(id, d) {
+  const ref = doc(db, 'users', state.uid, 'entries', id);
+  (d ? setDoc(ref, d) : deleteDoc(ref)).then(
+    () => { if (outbox.get(id) === d) { outbox.delete(id); storeOutbox(); } },
+    (e) => {
+      console.error('sync failed', e);
+      if (e?.code === 'permission-denied' && outbox.get(id) === d) { outbox.delete(id); storeOutbox(); } // would fail forever
+    });
+}
+async function queue(id, d) {
+  outbox.set(id, d);
+  await storeOutbox(); // on the device before we return, so closing the app can't lose it
+  send(id, d);
+}
+
 // ---- errors in plain words ----
 export function explain(e) {
   const code = e?.code || '';
@@ -162,7 +197,8 @@ export async function signOut() {
   forget(); meta = null;
   if (uid) await disableFingerprint(uid); // the next person on this device must not get in by fingerprint
   try { await fbSignOut(auth); } finally { busy = false; }
-  if (uid) await AsyncStorage.removeItem(cacheKey(uid)).catch(() => {});
+  if (uid) await AsyncStorage.multiRemove([cacheKey(uid), outboxKey(uid)]).catch(() => {});
+  outbox.clear(); outboxUid = '';
   set({ phase: 'signedOut', uid: '', email: '', entries: [] });
 }
 
@@ -183,9 +219,16 @@ async function opened(key, raw) {
   vaultKey = key; vaultKeyRaw = raw;
   const cached = await readCache(state.uid);
   for (const [id, d] of Object.entries(cached?.docs ?? {})) { if (!alive()) return; docsById.set(id, d); await decryptInto(key, id, d); }
+  // Changes from last time that never reached the server: show them, and send them again.
+  await loadOutbox(state.uid);
+  for (const [id, d] of outbox) {
+    if (!alive()) return;
+    if (d) { docsById.set(id, d); await decryptInto(key, id, d); } else { docsById.delete(id); plain.delete(id); }
+  }
   if (!alive()) return;
   set({ phase: 'unlocked' });
   publish();
+  for (const [id, d] of outbox) send(id, d); // before listening, so the first server answer already includes them
 
   let chain = Promise.resolve(); // decrypt snapshots in order
   set({ syncing: true });
@@ -226,13 +269,13 @@ const clean = (e) => {
 export async function saveEntry(entry) {
   const id = entry.id || doc(entriesCol()).id;
   const d = { ...(await encryptEntry(vaultKey, id, clean(entry))), updatedAt: Date.now() };
-  // Don't wait for the server: the listener shows it at once, and Firestore sends it when it can.
-  setDoc(doc(entriesCol(), id), d).catch((e) => console.error('save failed', e));
+  // Don't wait for the server: the listener shows it at once, and it is sent when the phone is online.
+  await queue(id, d);
   return id;
 }
 
 export async function deleteEntry(id) {
-  deleteDoc(doc(entriesCol(), id)).catch((e) => console.error('delete failed', e));
+  await queue(id, null);
 }
 
 // Many at once (import / restore). Firestore batches hold up to 500 writes.
