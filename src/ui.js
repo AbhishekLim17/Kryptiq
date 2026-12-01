@@ -1,18 +1,36 @@
 // Shared look: light grey ground, black panels, mint / lavender / peach pills, round outlined buttons.
 import { createContext, useContext, useEffect, useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, Text, TextInput, View, useColorScheme } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { domainOf } from './groups';
 import { usePref } from './prefs';
 
-const c = {
+const LIGHT = {
   bg: '#efefef', card: '#ffffff', fg: '#111111', muted: '#5c5c63', line: '#dedede',
-  ink: '#0e0e0e', ink2: '#1f1f21', onInk: '#ffffff', inkMuted: '#a6a6ad',
+  ink: '#0e0e0e', ink2: '#1f1f21', ink3: '#2c2c2f', onInk: '#ffffff', inkMuted: '#a6a6ad',
   mint: '#cbe7e0', lavender: '#e2d6f7', peach: '#f7dcb0',
-  accent: '#111111', bad: '#b3261e', good: '#1b7a47', warn: '#8a5300', field: '#ffffff',
+  accent: '#111111', bad: '#b3261e', good: '#1b7a47', warn: '#8a5300', field: '#ffffff', btn: '#0e0e0e', onBtn: '#ffffff',
 };
+// Same layout at night: the "black" panels become raised grey ones, the pastels go deep.
+const DARK = {
+  bg: '#0e0e10', card: '#1b1b1e', fg: '#f2f2f3', muted: '#a3a3ab', line: '#323237',
+  ink: '#2a2a2f', ink2: '#36363c', ink3: '#45454c', onInk: '#ffffff', inkMuted: '#b4b4bb',
+  mint: '#1d3b34', lavender: '#2e2742', peach: '#3e2f1b',
+  accent: '#f2f2f3', bad: '#ff8a80', good: '#5fd39a', warn: '#f0b14a', field: '#1b1b1e', btn: '#f2f2f3', onBtn: '#111111',
+};
+const c = { ...LIGHT };
 export const useC = () => c;
+
+// Light, dark, or whatever the phone/PC is set to. Every style reads `c` while drawing,
+// so swapping its values and re-rendering from the top repaints the whole app.
+export function useTheme() {
+  const [mode, setMode] = usePref('theme', 'light');
+  const system = useColorScheme();
+  const dark = mode === 'dark' || (mode === 'system' && system === 'dark');
+  Object.assign(c, dark ? DARK : LIGHT);
+  return { mode, setMode, dark };
+}
 export const Icon = Ionicons;
 export const MAX_W = 560;
 
@@ -22,8 +40,8 @@ export function T({ style, muted, size = 15, weight, color, children, ...p }) {
 
 // Pill button. kinds: primary (black), plain (white, outlined), danger, link.
 export function Btn({ label, onPress, kind = 'plain', icon, disabled, style, small }) {
-  const fg = kind === 'primary' ? c.onInk : kind === 'danger' ? c.bad : c.fg;
-  const bg = kind === 'primary' ? c.ink : kind === 'link' ? 'transparent' : c.card;
+  const fg = kind === 'primary' ? c.onBtn : kind === 'danger' ? c.bad : c.fg;
+  const bg = kind === 'primary' ? c.btn : kind === 'link' ? 'transparent' : c.card;
   const border = kind === 'primary' || kind === 'link' ? 'transparent' : kind === 'danger' ? c.bad : c.fg;
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }}
@@ -163,7 +181,7 @@ export function SiteTile({ entry, size = 40, dark }) {
     );
   }
   return (
-    <View style={[box, dark ? { backgroundColor: '#2c2c2f' } : { backgroundColor: c.card, borderWidth: 1.5, borderColor: c.fg }]} aria-hidden>
+    <View style={[box, dark ? { backgroundColor: c.ink3 } : { backgroundColor: c.card, borderWidth: 1.5, borderColor: c.fg }]} aria-hidden>
       {glyph ? <Icon name={glyph} size={size * 0.48} color={dark ? '#fff' : c.fg} />
         : <Text style={{ color: dark ? '#fff' : c.fg, fontWeight: '700', fontSize: size * 0.42 }}>{(entry.title?.[0] || '?').toUpperCase()}</Text>}
     </View>
@@ -244,7 +262,7 @@ export function DialogProvider({ children }) {
             <T size={13} color={c.inkMuted} weight="600" style={{ textAlign: 'center', padding: 8 }} numberOfLines={1}>{menu.title}</T>
             {menu.actions.map((a) => (
               <Pressable key={a.label} onPress={() => pick(a)} accessibilityRole="button" accessibilityLabel={a.label}
-                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, minHeight: 54, borderRadius: 20, backgroundColor: pressed ? '#333' : c.ink2 })}>
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, minHeight: 54, borderRadius: 20, backgroundColor: pressed ? c.ink3 : c.ink2 })}>
                 <Icon name={a.icon} size={20} color={a.danger ? '#ff8a80' : '#fff'} />
                 <T size={16} color={a.danger ? '#ff8a80' : '#fff'}>{a.label}</T>
               </Pressable>
@@ -276,7 +294,7 @@ export function BottomBar({ tabs, active, onChange }) {
         <Pressable onPress={() => onChange(center.id)} role="tab" aria-selected={active === center.id} accessibilityLabel={center.label}
           style={({ pressed }) => ({ width: 76, height: 76, borderRadius: 38, marginTop: -34, backgroundColor: '#fff', borderWidth: 6, borderColor: c.ink,
             alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>
-          <Icon name={center.icon} size={26} color={c.fg} />
+          <Icon name={center.icon} size={26} color="#111" />
         </Pressable>
         {side(right)}
       </View>

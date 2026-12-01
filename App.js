@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, BackHandler, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { BottomBar, DialogProvider, Page, T, Toast, useC } from './src/ui';
+import { BottomBar, DialogProvider, Page, T, Toast, useC, useTheme } from './src/ui';
 import { init, useVault } from './src/vault';
 import { useAutoLock } from './src/autolock';
 import { blockScreenshots } from './src/device';
@@ -74,13 +74,14 @@ function Screens() {
 }
 
 export default function App() {
+  const { dark } = useTheme(); // re-renders everything below when the theme changes
   return (
     <SafeAreaProvider>
-      <View style={{ flex: 1, backgroundColor: '#efefef' }}>
+      <View style={{ flex: 1, backgroundColor: dark ? '#0e0e10' : '#efefef' }}>
         <DialogProvider>
           <Screens />
           <Toast />
-          <StatusBar style="dark" />
+          <StatusBar style={dark ? 'light' : 'dark'} />
         </DialogProvider>
       </View>
     </SafeAreaProvider>

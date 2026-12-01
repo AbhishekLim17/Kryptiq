@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, Switch, View } from 'react-native';
 import Constants from 'expo-constants';
-import { Btn, Card, Field, Icon, IconBtn, Msg, Page, T, toast, useC, useConfirm } from '../ui';
+import { Btn, Card, Field, Icon, IconBtn, Msg, Page, T, toast, useC, useConfirm, useTheme } from '../ui';
 import { changeMasterPassword, currentRawKey, deleteAccount, explain, getVault, lock, makeBackup, pendingChanges, restoreBackup, saveMany, signOut, useVault } from '../vault';
 import { usePref } from '../prefs';
 import { disableFingerprint, enableFingerprint, fingerprintAvailable, fingerprintOn, pickTextFile, saveTextFile } from '../device';
@@ -27,6 +27,7 @@ export default function Settings({ go, back }) {
       right={<IconBtn ring icon="lock-closed-outline" label="Lock now" onPress={lock} />}>
       <Fingerprint />
       <AutoLock />
+      <Appearance />
       <SiteIcons />
       <ImportChrome go={go} />
       <Backup />
@@ -100,6 +101,19 @@ function AutoLock() {
         {OPTIONS.map((o) => <Choice key={o.ms} label={o.label} on={ms === o.ms} onPress={() => setMs(o.ms)} />)}
       </View>
       <T size={13} muted>It also locks after this long without use (at least 1 minute).</T>
+    </Card>
+  );
+}
+
+const THEMES = [['light', 'Light'], ['dark', 'Dark'], ['system', Platform.OS === 'web' ? 'Same as this computer' : 'Same as my phone']];
+function Appearance() {
+  const { mode, setMode } = useTheme();
+  return (
+    <Card>
+      <H>Appearance</H>
+      <View accessibilityRole="radiogroup">
+        {THEMES.map(([id, label]) => <Choice key={id} label={label} on={mode === id} onPress={() => setMode(id)} />)}
+      </View>
     </Card>
   );
 }

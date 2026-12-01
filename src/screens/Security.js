@@ -66,11 +66,11 @@ export default function Security({ go }) {
         </T>
         {issues.length ? issues.map(({ entry: e, reasons }) => (
           <Pressable key={e.id} onPress={() => go('entry', { id: e.id }, 'home')} accessibilityRole="button" accessibilityLabel={`${e.title}, ${reasons.join(', ')}`}
-            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, minHeight: 64, borderRadius: 22, backgroundColor: pressed ? '#2a2a2d' : c.ink2 })}>
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, minHeight: 64, borderRadius: 22, backgroundColor: pressed ? c.ink3 : c.ink2 })}>
             <SiteTile entry={e} dark size={42} />
             <View style={{ flex: 1 }}>
               <T color="#fff" weight="600" numberOfLines={1}>{e.title}</T>
-              <T size={12} color={c.peach} numberOfLines={1}>{reasons.join(' · ')}</T>
+              <T size={12} color="#f7dcb0" numberOfLines={1}>{reasons.join(' · ')}</T>
             </View>
             <Icon name="chevron-forward" size={18} color={c.inkMuted} />
           </Pressable>

@@ -140,7 +140,7 @@ export default function Home({ go }) {
             const right = typeOf(e) === 'login' ? strength(e.password).label : TYPES[typeOf(e)].label;
             return (
               <Pressable key={e.id} onPress={() => go('entry', { id: e.id })} accessibilityRole="button" accessibilityLabel={`${e.title}, ${subtitle(e)}, ${right}`}
-                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, minHeight: 64, borderRadius: 22, backgroundColor: pressed ? '#2a2a2d' : c.ink2 })}>
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, minHeight: 64, borderRadius: 22, backgroundColor: pressed ? c.ink3 : c.ink2 })}>
                 <SiteTile entry={e} dark size={42} />
                 <View style={{ flex: 1 }}>
                   <T color="#fff" weight="600" numberOfLines={1}>{e.title}</T>

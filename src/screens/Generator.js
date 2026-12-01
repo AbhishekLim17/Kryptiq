@@ -54,7 +54,7 @@ export default function Generator({ go, back }) {
           <T size={13} color={c.inkMuted} weight="600">Your password</T>
           <T color="#fff" size={22} weight="600" selectable style={{ fontFamily: 'monospace', wordBreak: 'break-all', lineHeight: 30 }} accessibilityLabel={`Generated password: ${pw}`}>{pw}</T>
           <Pressable onPress={copy} accessibilityRole="button" accessibilityLabel="Copy password"
-            style={({ pressed }) => ({ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#2c2c2f', borderRadius: 999,
+            style={({ pressed }) => ({ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.ink3, borderRadius: 999,
               paddingHorizontal: 16, minHeight: 40, opacity: pressed ? 0.7 : 1 })}>
             <Icon name="copy-outline" size={16} color="#fff" />
             <T color="#fff" size={13} weight="600">Copy</T>
@@ -71,10 +71,10 @@ export default function Generator({ go, back }) {
       <Pressable onPress={() => go('entry', { edit: true, password: pw }, 'home')} accessibilityRole="button" accessibilityLabel="Save as a new password"
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', backgroundColor: c.ink, borderRadius: 999, padding: 6, minHeight: 64, opacity: pressed ? 0.85 : 1 })}>
         <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }} aria-hidden>
-          <Icon name="key" size={22} color={c.fg} />
+          <Icon name="key" size={22} color="#111" />
         </View>
         <T color="#fff" weight="600" style={{ flex: 1, textAlign: 'center' }}>Save as new  {'>>'}</T>
-        <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#2c2c2f', alignItems: 'center', justifyContent: 'center' }} aria-hidden>
+        <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: c.ink3, alignItems: 'center', justifyContent: 'center' }} aria-hidden>
           <Icon name="add" size={22} color="#fff" />
         </View>
       </Pressable>

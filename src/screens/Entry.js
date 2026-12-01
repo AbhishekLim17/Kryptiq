@@ -108,13 +108,13 @@ function CardFace({ entry, shown }) {
   return (
     <View accessibilityLabel={`${entry.title}, ${net || 'card'} ending ${last4(entry.number)}`}
       style={{ backgroundColor: c.ink, borderRadius: 26, padding: 20, aspectRatio: 1.586, justifyContent: 'space-between', overflow: 'hidden' }}>
-      <View aria-hidden style={{ position: 'absolute', right: -40, top: -40, width: 160, height: 160, borderRadius: 80, backgroundColor: c.lavender, opacity: 0.25 }} />
-      <View aria-hidden style={{ position: 'absolute', right: 30, bottom: -60, width: 140, height: 140, borderRadius: 70, backgroundColor: c.mint, opacity: 0.18 }} />
+      <View aria-hidden style={{ position: 'absolute', right: -40, top: -40, width: 160, height: 160, borderRadius: 80, backgroundColor: '#e2d6f7', opacity: 0.25 }} />
+      <View aria-hidden style={{ position: 'absolute', right: 30, bottom: -60, width: 140, height: 140, borderRadius: 70, backgroundColor: '#cbe7e0', opacity: 0.18 }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <T color="#fff" weight="600" numberOfLines={1} style={{ flex: 1 }}>{entry.title}</T>
         <T color="#fff" weight="800" size={16} style={{ fontStyle: 'italic' }}>{net}</T>
       </View>
-      <View aria-hidden style={{ width: 44, height: 32, borderRadius: 7, backgroundColor: c.peach }} />
+      <View aria-hidden style={{ width: 44, height: 32, borderRadius: 7, backgroundColor: '#f7dcb0' }} />
       <T color="#fff" size={20} weight="600" style={{ fontFamily: 'monospace', letterSpacing: 1 }} selectable={shown}>
         {entry.number ? (shown ? entry.number : `•••• •••• •••• ${last4(entry.number)}`) : 'No number saved'}
       </T>
