@@ -21,11 +21,12 @@ export const useAutoLockSetting = () => usePref('autolock', 5 * 60_000);
 
 // Returns a function to call on every touch/key press (marks the app as in use).
 export function useAutoLock() {
-  const lastUse = useRef(Date.now());
+  const lastUse = useRef(0);
   const awayAt = useRef(0);
   const [ms] = useAutoLockSetting();
 
   useEffect(() => {
+    lastUse.current = Date.now();
     const idle = setInterval(() => {
       if (getVault().phase === 'unlocked' && !paused && Date.now() - lastUse.current > Math.max(ms, 60_000)) lock();
     }, 10_000);

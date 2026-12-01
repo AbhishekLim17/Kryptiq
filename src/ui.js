@@ -1,5 +1,5 @@
 // Shared look: light grey ground, black panels, mint / lavender / peach pills, round outlined buttons.
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -194,7 +194,11 @@ export const toast = (text) => showToast(text);
 export function Toast() {
   const insets = useSafeAreaInsets();
   const [text, setText] = useState('');
-  showToast = (t) => { setText(t); clearTimeout(showToast.timer); showToast.timer = setTimeout(() => setText(''), 2500); };
+  useEffect(() => {
+    let timer;
+    showToast = (t) => { setText(t); clearTimeout(timer); timer = setTimeout(() => setText(''), 2500); };
+    return () => clearTimeout(timer);
+  }, []);
   if (!text) return null;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 16, right: 16, bottom: 120 + insets.bottom, alignItems: 'center' }}>

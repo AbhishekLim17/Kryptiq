@@ -7,4 +7,6 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*'],
   },
+  // Quotes inside React Native <Text> are plain text; this rule is for HTML.
+  { rules: { 'react/no-unescaped-entities': 'off' } },
 ]);

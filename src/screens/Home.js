@@ -1,5 +1,5 @@
 // Home: greeting, how many passwords, Generate / Add, a chart of groups, and recently changed logins.
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Card, Chip, Icon, IconBtn, Page, Panel, PillAction, SiteTile, T, useC, useSheet } from '../ui';
 import { lock, useVault } from '../vault';
@@ -73,7 +73,8 @@ export default function Home({ go }) {
   const sheet = useSheet();
   const logins = useMemo(() => entries.filter((e) => typeOf(e) === 'login' && !e.broken), [entries]);
   const count = (t) => entries.filter((e) => typeOf(e) === t).length;
-  const fresh = entries.filter((e) => Date.now() - (e.updatedAt || 0) < WEEK).length;
+  const [now] = useState(Date.now);
+  const fresh = entries.filter((e) => now - (e.updatedAt || 0) < WEEK).length;
   const issues = useMemo(() => securityIssues(entries).length, [entries]);
   const recent = entries.filter((e) => typeOf(e) !== 'note' && !e.broken).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 3);
   const addNew = () => sheet({

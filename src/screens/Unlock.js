@@ -26,7 +26,7 @@ export default function Unlock() {
       setFp(on);
       if (on && !tried.current) { tried.current = true; withFingerprint(); }
     });
-  }, [uid]);
+  }, [uid]); // eslint-disable-line react-hooks/exhaustive-deps -- ask for the fingerprint once per account, not on every render
 
   const submit = async () => {
     if (!pw) { setErr('Enter your master password.'); return; }
