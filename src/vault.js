@@ -11,7 +11,7 @@ import {
   updatePassword, reauthenticateWithCredential, EmailAuthProvider,
 } from 'firebase/auth';
 import {
-  getFirestore, connectFirestoreEmulator, doc, collection, getDoc, setDoc, deleteDoc, onSnapshot, writeBatch,
+  getFirestore, connectFirestoreEmulator, doc, collection, getDoc, getDocsFromServer, setDoc, deleteDoc, onSnapshot, writeBatch,
 } from 'firebase/firestore';
 import { firebaseConfig, useEmulators } from './firebaseConfig';
 import { disableFingerprint } from './device';
@@ -191,14 +191,46 @@ export function lock() {
   set({ phase: 'locked', entries: [] });
 }
 
+// Nothing of this account stays on the device.
+async function clearDevice(uid) {
+  if (!uid) return;
+  clearTimeout(cacheTimer); // a copy still waiting to be written would bring it back
+  await AsyncStorage.multiRemove([cacheKey(uid), outboxKey(uid)]).catch(() => {});
+  outbox.clear(); outboxUid = '';
+}
+
 export async function signOut() {
   const uid = state.uid;
   busy = true;
   forget(); meta = null;
   if (uid) await disableFingerprint(uid); // the next person on this device must not get in by fingerprint
   try { await fbSignOut(auth); } finally { busy = false; }
-  if (uid) await AsyncStorage.multiRemove([cacheKey(uid), outboxKey(uid)]).catch(() => {});
-  outbox.clear(); outboxUid = '';
+  await clearDevice(uid);
+  set({ phase: 'signedOut', uid: '', email: '', entries: [] });
+}
+
+// Erases everything: entries, the locked vault key, and the sign-in itself. Needs the master password and internet.
+export async function deleteAccount(password) {
+  const user = auth.currentUser, uid = state.uid;
+  const { wrapKey, authPassword } = await deriveKeys(state.email, password, meta.iterations);
+  await unlockVault(meta, wrapKey).catch(() => { throw new Error('wrong-password'); });
+  await reauthenticateWithCredential(user, EmailAuthProvider.credential(state.email, authPassword)); // fails offline, before anything is erased
+  busy = true;
+  try {
+    forget();
+    outbox.clear(); await storeOutbox(); // unsent changes must not bring entries back
+    const ids = (await getDocsFromServer(entriesCol())).docs.map((d) => d.id);
+    for (let i = 0; i < ids.length; i += 400) {
+      const batch = writeBatch(db);
+      for (const id of ids.slice(i, i + 400)) batch.delete(doc(entriesCol(), id));
+      await batch.commit();
+    }
+    await deleteDoc(userDoc());
+    await disableFingerprint(uid);
+    await deleteUser(user);
+  } finally { busy = false; }
+  meta = null;
+  await clearDevice(uid);
   set({ phase: 'signedOut', uid: '', email: '', entries: [] });
 }
 

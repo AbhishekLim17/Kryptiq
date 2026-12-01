@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Platform, Pressable, Switch, View } from 'react-native';
 import Constants from 'expo-constants';
 import { Btn, Card, Field, Icon, IconBtn, Msg, Page, T, toast, useC, useConfirm } from '../ui';
-import { changeMasterPassword, currentRawKey, explain, getVault, lock, makeBackup, pendingChanges, restoreBackup, saveMany, signOut, useVault } from '../vault';
+import { changeMasterPassword, currentRawKey, deleteAccount, explain, getVault, lock, makeBackup, pendingChanges, restoreBackup, saveMany, signOut, useVault } from '../vault';
 import { usePref } from '../prefs';
 import { disableFingerprint, enableFingerprint, fingerprintAvailable, fingerprintOn, pickTextFile, saveTextFile } from '../device';
 import { OPTIONS, useAutoLockSetting, withoutAutoLock } from '../autolock';
@@ -32,6 +32,7 @@ export default function Settings({ go, back }) {
       <Backup />
       <ChangePassword />
       <Btn label="Sign out" kind="danger" icon="log-out-outline" onPress={leave} />
+      <DeleteAccount />
       <T size={12} muted style={{ textAlign: 'center' }}>Kryptiq {Constants.expoConfig?.version}</T>
     </Page>
   );
@@ -167,6 +168,32 @@ function Backup() {
       <Field label="Master password of the backup (to restore)" value={pw} onChangeText={setPw} secret autoComplete="off" />
       <Btn label={busy ? 'Restoring…' : 'Restore from a backup file'} icon="refresh-outline" onPress={restore} disabled={busy} />
       <Msg text={msg[0]} tone={msg[1]} />
+    </Card>
+  );
+}
+
+function DeleteAccount() {
+  const confirm = useConfirm();
+  const [open, setOpen] = useState(false);
+  const [pw, setPw] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  if (!open) return <Btn label="Delete account" kind="link" onPress={() => setOpen(true)} />;
+  const submit = async () => {
+    if (!pw) { setErr('Enter your master password.'); return; }
+    const sure = await confirm({ title: 'Delete your account?', message: 'Every password, bank, card, passkey and note in Kryptiq is erased, from your account and from this device. This can\'t be undone.', ok: 'Delete everything', danger: true });
+    if (!sure) return;
+    setBusy(true); setErr('');
+    try { await deleteAccount(pw); } catch (e) { setErr(e.message === 'wrong-password' ? 'Your master password is wrong.' : explain(e)); setBusy(false); }
+  };
+  return (
+    <Card>
+      <H>Delete account</H>
+      <T muted>Erases your account and everything in it. Make a backup first (above) if you might want your passwords later. You need to be online.</T>
+      <Field label="Master password" value={pw} onChangeText={setPw} secret autoComplete="current-password" />
+      <Msg text={err} />
+      <Btn label={busy ? 'Deleting…' : 'Delete my account'} kind="danger" icon="trash-outline" onPress={submit} disabled={busy} />
+      <Btn label="Cancel" onPress={() => { setOpen(false); setPw(''); setErr(''); }} disabled={busy} />
     </Card>
   );
 }

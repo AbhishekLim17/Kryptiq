@@ -40,11 +40,12 @@ await denied(setDoc(doc(a.db, 'users', a.uid, 'entries', 'e3'), { ...(await entr
 await denied(setDoc(doc(a.db, 'users', a.uid, 'entries', 'e3'), { password: 'plain', updatedAt: 1 }));
 await denied(setDoc(userA, { meta: { ...a.meta, iterations: 1000 } }));
 await denied(setDoc(userA, { meta: a.meta, email: 'leak@example.test' }));
-await denied(deleteDoc(userA)); // the vault key is never deleted from the app
+await denied(deleteDoc(doc(b.db, 'users', a.uid))); // nobody else can delete the vault key
 await denied(setDoc(doc(a.db, 'other', 'x'), { a: 1 }));
 
-// The owner can delete entries.
+// The owner can delete entries, and the whole account.
 await deleteDoc(doc(a.db, 'users', a.uid, 'entries', 'e1'));
+await deleteDoc(userA);
 
 console.log('rules ok');
 await Promise.all([terminate(a.db), terminate(b.db)]);

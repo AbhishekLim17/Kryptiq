@@ -4,9 +4,9 @@ service cloud.firestore {
     function owner(uid) { return request.auth != null && request.auth.uid == uid; }
     function box(b) { return b is map && b.keys().hasOnly(['iv', 'ct']) && b.iv is string && b.iv.size() == 16 && b.ct is string && b.ct.size() < 200000; }
 
-    // users/{uid}: the vault key, locked with the master password. Never deleted from the app.
+    // users/{uid}: the vault key, locked with the master password. Deleted only with the account.
     match /users/{uid} {
-      allow read: if owner(uid);
+      allow read, delete: if owner(uid);
       allow create, update: if owner(uid)
         && request.resource.data.keys().hasOnly(['meta'])
         && request.resource.data.meta.keys().hasOnly(['v', 'kdf', 'iterations', 'wrappedKey', 'next'])
