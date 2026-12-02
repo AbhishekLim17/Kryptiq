@@ -3,7 +3,7 @@
     "name": "Kryptiq",
     "slug": "kryptiq",
     "owner": "abhisheklim17",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.abhishek.kryptiq",
-      "versionCode": 2,
+      "versionCode": 3,
       "allowBackup": false,
       "permissions": [
         "android.permission.USE_BIOMETRIC",
@@ -46,7 +46,7 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 120,
+          "imageWidth": 200,
           "backgroundColor": "#0E0E0E"
         }
       ]

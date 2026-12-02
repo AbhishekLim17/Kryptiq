@@ -40,7 +40,7 @@ export default function Unlock() {
 
   return (
     <Page bottomGap={32}>
-      <Hero icon="lock-closed" eyebrow={email} title="Your vault is locked" />
+      <Hero eyebrow={email} title="Your vault is locked" />
       <Card tone="mint">
         <Field label="Master password" value={pw} onChangeText={setPw} secret autoFocus={!fp} autoComplete="current-password" onSubmitEditing={submit} />
         <Msg text={err} />

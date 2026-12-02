@@ -1,45 +1,35 @@
-# Draws Kryptiq's icons (a white padlock on black) into assets/. Run: python scripts/make-icons.py  (needs Pillow)
-from PIL import Image, ImageDraw
+# Builds Kryptiq's icons from assets/logo-source.png (the shield logo, transparent background).
+# Run: py -P scripts/make-icons.py  (needs Pillow)
+from PIL import Image
 
 INK = (14, 14, 14, 255)
-WHITE = (255, 255, 255, 255)
-CLEAR = (0, 0, 0, 0)
-S = 4  # draw 4x larger, then shrink, for smooth edges
+logo = Image.open("assets/logo-source.png").convert("RGBA")
 
 
-def padlock(size, scale, color, bg):
-    """Padlock centred in a size x size image, glyph height = scale * size."""
-    n = size * S
-    img = Image.new("RGBA", (n, n), bg)
-    d = ImageDraw.Draw(img)
-    h = scale * n
-    cx, top = n / 2, (n - h) / 2
-    bw, bh = h * 0.78, h * 0.58  # body
-    by = top + h - bh
-    sw, st = h * 0.52, h * 0.11  # shackle width, stroke
-    # shackle: arc on top + two legs into the body
-    d.arc([cx - sw / 2, top, cx + sw / 2, top + sw], 180, 360, fill=color, width=int(st))
-    d.rectangle([cx - sw / 2, top + sw / 2, cx - sw / 2 + st, by + 1], fill=color)
-    d.rectangle([cx + sw / 2 - st, top + sw / 2, cx + sw / 2, by + 1], fill=color)
-    d.rounded_rectangle([cx - bw / 2, by, cx + bw / 2, top + h], radius=h * 0.1, fill=color)
-    # keyhole: circle + slot, cut out
-    hole = bg if bg[3] else CLEAR
-    r = h * 0.075
-    ky = by + bh * 0.42
-    d.ellipse([cx - r, ky - r, cx + r, ky + r], fill=hole)
-    d.polygon([(cx - r * 0.55, ky), (cx + r * 0.55, ky), (cx + r * 0.85, ky + bh * 0.33), (cx - r * 0.85, ky + bh * 0.33)], fill=hole)
-    return img.resize((size, size), Image.LANCZOS)
+def place(size, width_share, bg):
+    """Logo centred on a size x size canvas, as wide as width_share of it."""
+    w = round(size * width_share)
+    h = round(w * logo.height / logo.width)
+    out = Image.new("RGBA", (size, size), bg)
+    out.alpha_composite(logo.resize((w, h), Image.LANCZOS), ((size - w) // 2, (size - h) // 2))
+    return out
 
 
-def save(img, name):
-    img.save(f"assets/{name}")
-    print("wrote", name)
-
-
-save(padlock(1024, 0.56, WHITE, INK), "icon.png")
-# Android adaptive icon: the launcher crops to a circle/squircle, so keep the glyph in the middle 60%.
-save(padlock(1024, 0.42, WHITE, CLEAR), "android-icon-foreground.png")
-save(Image.new("RGBA", (1024, 1024), INK), "android-icon-background.png")
-save(padlock(1024, 0.42, WHITE, CLEAR), "android-icon-monochrome.png")
-save(padlock(1024, 0.6, WHITE, CLEAR), "splash-icon.png")
-save(padlock(48, 0.7, WHITE, INK), "favicon.png")
+# Launcher icon (iPhone/Expo Go): opaque, logo on black.
+place(1024, 0.82, INK).convert("RGB").save("assets/icon.png", optimize=True)
+# Android adaptive icon: the launcher crops to a circle/squircle, and shows only a circle of the middle 2/3, so the whole shield must fit in it.
+place(1024, 0.50, (0, 0, 0, 0)).save("assets/android-icon-foreground.png", optimize=True)
+Image.new("RGBA", (1024, 1024), INK).save("assets/android-icon-background.png", optimize=True)
+# Android 13+ themed icon: one colour, shape from alpha. Keep the bright parts (frame, glow) so the eagle shows.
+fg = place(1024, 0.50, (0, 0, 0, 0))
+r, g, b, a = fg.split()
+bright = Image.eval(Image.merge("RGB", (r, g, b)).convert("L"), lambda v: 255 if v > 60 else 0)
+mono = Image.new("RGBA", fg.size, (255, 255, 255, 0))
+mono.putalpha(Image.composite(bright, Image.new("L", fg.size, 0), a.point(lambda v: 255 if v > 128 else 0)))
+mono.save("assets/android-icon-monochrome.png", optimize=True)
+# Splash (shown on black while the app starts) and the in-app mark.
+place(1024, 0.9, (0, 0, 0, 0)).save("assets/splash-icon.png", optimize=True)
+logo.resize((240, round(240 * logo.height / logo.width)), Image.LANCZOS).save("assets/logo.png", optimize=True)
+# Browser tab icon.
+place(48, 0.96, (0, 0, 0, 0)).save("assets/favicon.png", optimize=True)
+print("icons written")

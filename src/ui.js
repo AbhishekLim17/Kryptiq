@@ -189,13 +189,11 @@ export function SiteTile({ entry, size = 40, dark }) {
 }
 
 // Big glowing mark at the top of the sign-in and unlock screens.
-export function Hero({ icon, eyebrow, title }) {
+export function Hero({ eyebrow, title }) {
   return (
     <View style={{ gap: 18, paddingTop: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={icon} size={20} color="#fff" />
-        </View>
+        <Image source={require('../assets/logo.png')} style={{ width: 50, height: 40 }} resizeMode="contain" aria-hidden />
         <T size={16} weight="700" style={{ letterSpacing: 4 }}>KRYPTIQ</T>
       </View>
       <View style={{ gap: 2 }}>

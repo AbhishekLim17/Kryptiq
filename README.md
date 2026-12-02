@@ -49,7 +49,7 @@ npm run emulators      # Firebase Auth + Firestore emulators (needs Java 21)
 npm run web            # http://localhost:8081; development builds talk to the emulators (.env.development)
 npm test               # crypto, generator and CSV import
 npm run test:rules     # Firestore rules, on the emulator
-python scripts/make-icons.py   # redraw the icons (needs Pillow)
+py -P scripts/make-icons.py      # rebuild all icons from assets/logo-source.png (needs Pillow)
 ```
 
 The phone build needs native code (react-native-quick-crypto), so Expo Go won't run it. Build an APK instead:

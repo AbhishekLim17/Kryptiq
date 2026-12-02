@@ -36,7 +36,7 @@ export default function Welcome() {
 
   return (
     <Page bottomGap={32}>
-      <Hero icon="key" eyebrow={creating ? 'New here?' : 'Welcome back'} title={creating ? 'Create your vault' : 'Sign in'} />
+      <Hero eyebrow={creating ? 'New here?' : 'Welcome back'} title={creating ? 'Create your vault' : 'Sign in'} />
       <T muted>One master password for all your passwords. Everything is locked on this device before it is saved.</T>
 
       <View role="tablist" style={{ flexDirection: 'row', backgroundColor: c.card, borderRadius: 999, padding: 4 }}>
